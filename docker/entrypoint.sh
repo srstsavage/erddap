@@ -96,7 +96,10 @@ if [ "$1" = 'start-tomcat.sh' ] || [ "$1" = 'catalina.sh' ]; then
     PREINIT_END=$(date +%s%3N)
     echo "Preinitialization finished in $(( $PREINIT_END - $PREINIT_START ))ms"
 
-    exec setpriv --reuid $USER_ID --regid $GROUP_ID --init-groups "$@"
+    # create /erddapData/home with proper permissions
+    mkdir -p /erddapData/home
+    chown $USER_ID:$GROUP_ID /erddapData/home
+    exec setpriv --reuid $USER_ID --regid $GROUP_ID --init-groups env HOME="/erddapData/home" "$@"
 fi
 
 exec "$@"
